@@ -34,7 +34,7 @@ export const resumesApi = {
 
 // Answers
 export const answersApi = {
-  generate: (body: { questionText: string; questionType?: string; sessionId?: string; resumeId?: string }) =>
+  generate: (body: { questionText: string; questionType?: string; sessionId?: string; resumeId?: string; screenCapture?: string }) =>
     request<any>('/answers/generate', { method: 'POST', body: JSON.stringify(body) }),
   coding: (body: { problemText: string; sessionId?: string; resumeId?: string }) =>
     request<any>('/answers/coding', { method: 'POST', body: JSON.stringify(body) }),

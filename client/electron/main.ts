@@ -26,7 +26,14 @@ function startServer() {
   serverProcess = spawn(
     isDev ? 'npm' : 'node',
     isDev ? ['run', 'dev'] : [path.join(serverRoot, 'dist/index.js')],
-    { cwd: serverRoot, env: { ...process.env }, stdio: 'ignore', detached: false }
+    {
+      cwd: serverRoot,
+      env: { ...process.env },
+      stdio: 'ignore',
+      detached: false,
+      // shell:true required on Windows — npm is a .cmd script, not a binary
+      shell: process.platform === 'win32',
+    }
   );
   serverProcess.on('error', (e) => console.error('Server error:', e));
 }
@@ -148,13 +155,30 @@ function setupIPC() {
   });
 
   // Screen capture for OCR / coding question detection
-  ipcMain.handle('capture-screen', async () => {
+  ipcMain.handle('list-screens', async () => {
     try {
       const sources = await desktopCapturer.getSources({
-        types: ['screen'],
+        types: ['screen', 'window'],
+        thumbnailSize: { width: 320, height: 180 },
+      });
+      return sources.map((s) => ({
+        id: s.id,
+        name: s.name,
+        thumbnail: s.thumbnail.toDataURL(),
+      }));
+    } catch { return []; }
+  });
+
+  ipcMain.handle('capture-screen', async (_e, sourceId?: string) => {
+    try {
+      const sources = await desktopCapturer.getSources({
+        types: ['screen', 'window'],
         thumbnailSize: { width: 1920, height: 1080 },
       });
-      return sources[0]?.thumbnail.toDataURL() ?? null;
+      const source = sourceId
+        ? sources.find((s) => s.id === sourceId) ?? sources[0]
+        : sources[0];
+      return source?.thumbnail.toDataURL() ?? null;
     } catch { return null; }
   });
 

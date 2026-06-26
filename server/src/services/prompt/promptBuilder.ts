@@ -1,6 +1,11 @@
 import { ragService } from '../rag/ragService';
 import type { QuestionType } from '../questionDetector/questionDetectorService';
-import type { LLMMessage } from '../llm/types';
+import type { LLMMessage, LLMContentPart } from '../llm/types';
+
+interface QAPair {
+  question: string;
+  answer: string;
+}
 
 interface BuildPromptArgs {
   questionText: string;
@@ -8,10 +13,12 @@ interface BuildPromptArgs {
   transcript: string;
   activeResumeId?: string;
   activeJdId?: string;
+  conversationHistory?: QAPair[];
+  screenCapture?: string | null;  // base64 PNG — included as vision context
 }
 
 export async function buildPrompt(args: BuildPromptArgs): Promise<LLMMessage[]> {
-  const { questionText, questionType, transcript, activeResumeId, activeJdId } = args;
+  const { questionText, questionType, transcript, activeResumeId, activeJdId, conversationHistory = [], screenCapture } = args;
 
   // Retrieve relevant context chunks
   const resumeChunks = activeResumeId
@@ -37,17 +44,44 @@ ${jdContext ? `## Job Description Context\n${jdContext}` : ''}
 
 ${formatInstructions}`;
 
-  const userMessage = `## Recent Interview Transcript
+  // Build conversation history section so the AI knows what was already discussed
+  const historySection = conversationHistory.length > 0
+    ? `## Previous Questions & Answers This Interview\n` +
+      conversationHistory
+        .map((qa, i) =>
+          `### Q${i + 1}: ${qa.question}\n**Answer given:** ${qa.answer.slice(0, 400)}${qa.answer.length > 400 ? '...' : ''}`
+        )
+        .join('\n\n') +
+      '\n\nUse the above history to avoid repeating yourself and to stay consistent with prior answers.'
+    : '';
+
+  // Build user message — with optional screen capture as vision context
+  const userTextContent = `## Recent Interview Transcript
 ${transcript || '(No transcript yet)'}
+
+${historySection}
 
 ## Current Question
 ${questionText}
 
 Please provide the best possible answer for the candidate.`;
 
+  const userMessage: LLMMessage = screenCapture
+    ? {
+        role: 'user',
+        content: [
+          {
+            type: 'image_url',
+            image_url: { url: `data:image/png;base64,${screenCapture}` },
+          } as LLMContentPart,
+          { type: 'text', text: userTextContent } as LLMContentPart,
+        ],
+      }
+    : { role: 'user', content: userTextContent };
+
   return [
     { role: 'system', content: systemPrompt },
-    { role: 'user', content: userMessage },
+    userMessage,
   ];
 }
 

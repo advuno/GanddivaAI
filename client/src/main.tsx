@@ -24,6 +24,11 @@ function App() {
   const [connected, setConnected] = useState(false);
   const [opacity, setOpacity] = useState(0.95);
   const [autoAnswer, setAutoAnswer] = useState(true);
+  const [screenShareEnabled, setScreenShareEnabled] = useState(false);
+  const [screenAnalyzing, setScreenAnalyzing] = useState(false);
+  const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
+  const [screenSources, setScreenSources] = useState<{ id: string; name: string; thumbnail: string }[]>([]);
+  const [showScreenPicker, setShowScreenPicker] = useState(false);
 
   // ── Resume / settings ──────────────────────────────────────────────────────
   const [resumes, setResumes] = useState<Resume[]>([]);
@@ -52,17 +57,30 @@ function App() {
           if (prev.find(t => t.id === msg.payload.id)) return prev;
           return [...prev, msg.payload];
         });
-        // Auto-answer mode: trigger generation immediately
+        // Auto-answer mode: capture screen (if enabled) then generate
         if (autoAnswer) {
           setIsGenerating(true);
-          answersApi.generate({
-            questionText: msg.payload.text,
-            questionType: msg.payload.questionType,
-            sessionId: sessionId ?? undefined,
-            resumeId: activeResumeId ?? undefined,
-          }).then(res => {
-            setLatestAnswer(res);
-          }).catch(() => {}).finally(() => setIsGenerating(false));
+          const capturePromise: Promise<string | null> = screenShareEnabled
+            ? (api?.captureScreen?.(selectedSourceId ?? undefined) ?? Promise.resolve(null))
+            : Promise.resolve(null);
+
+          capturePromise
+            .then((rawDataUrl) => {
+              // Strip the "data:image/png;base64," prefix — server expects raw base64
+              const screenCapture = rawDataUrl
+                ? rawDataUrl.replace(/^data:image\/[a-z]+;base64,/, '')
+                : undefined;
+              return answersApi.generate({
+                questionText: msg.payload.text,
+                questionType: msg.payload.questionType,
+                sessionId: sessionId ?? undefined,
+                resumeId: activeResumeId ?? undefined,
+                screenCapture,
+              });
+            })
+            .then(res => { setLatestAnswer(res); })
+            .catch(() => {})
+            .finally(() => setIsGenerating(false));
         }
         break;
       case 'answer':
@@ -73,7 +91,8 @@ function App() {
         setIsGenerating(false);
         break;
     }
-  }, [autoAnswer, sessionId, activeResumeId]);
+  }, [autoAnswer, sessionId, activeResumeId, screenShareEnabled, selectedSourceId]);
+
 
   const { connected: wsConnected, send, sendBinary } = useWebSocket(handleWSMessage);
 
@@ -112,24 +131,72 @@ function App() {
   };
 
   // ── Manual generate ────────────────────────────────────────────────────────
-  const generateAnswer = async () => {
+  const generateAnswer = async (screenCapture?: string) => {
     const questions = transcripts.filter(t => t.isQuestion);
     const latest = questions[questions.length - 1];
     if (!latest) return;
     setIsGenerating(true);
     setLatestAnswer(null);
     try {
+      // Capture screen if screen-share mode is ON and no capture passed in
+      let capture = screenCapture ?? null;
+      if (!capture && screenShareEnabled) {
+        capture = await api?.captureScreen?.(selectedSourceId ?? undefined) ?? null;
+      }
       const res = await answersApi.generate({
         questionText: latest.text,
         questionType: latest.questionType,
         sessionId: sessionId ?? undefined,
         resumeId: activeResumeId ?? undefined,
+        screenCapture: capture ?? undefined,
       });
       setLatestAnswer(res);
     } catch (err: any) {
       setLatestAnswer({ answerText: `❌ ${err.message}`, questionText: latest.text, questionType: 'unknown', model: '', latencyMs: 0 });
     }
     setIsGenerating(false);
+  };
+
+  // ── Screen share toggle — open picker or turn off ───────────────────────
+  const toggleScreenShare = async () => {
+    if (screenShareEnabled) {
+      // Turn off
+      setScreenShareEnabled(false);
+      setSelectedSourceId(null);
+      setScreenSources([]);
+      return;
+    }
+    // Fetch available screens and show picker
+    const sources = await api?.listScreens?.() ?? [];
+    setScreenSources(sources);
+    setShowScreenPicker(true);
+  };
+
+  const selectSource = (id: string) => {
+    setSelectedSourceId(id);
+    setScreenShareEnabled(true);
+    setShowScreenPicker(false);
+  };
+  const analyzeScreen = async () => {
+    setScreenAnalyzing(true);
+    setLatestAnswer(null);
+    try {
+      const imageBase64 = await api?.captureScreen?.(selectedSourceId ?? undefined);
+      if (!imageBase64) throw new Error('Screen capture not available');
+      // Strip data URL prefix if present
+      const raw = imageBase64.replace(/^data:image\/[a-z]+;base64,/, '');
+      const res = await fetch(`http://127.0.0.1:3737/api/answers/analyze-screen`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageBase64: raw, sessionId: sessionId ?? undefined, resumeId: activeResumeId ?? undefined }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? 'Analysis failed');
+      setLatestAnswer(data);
+    } catch (err: any) {
+      setLatestAnswer({ answerText: `❌ ${err.message}`, questionText: '(screen capture)', questionType: 'technical', model: '', latencyMs: 0 });
+    }
+    setScreenAnalyzing(false);
   };
 
   // ── Coding ─────────────────────────────────────────────────────────────────
@@ -239,7 +306,7 @@ function App() {
         {/* ── LIVE VIEW ─────────────────────────────────────────────────── */}
         {view === 'live' && (
           <div className="view-content">
-            {/* Session control */}
+            {/* Session control + screen buttons */}
             <div className="session-bar">
               {!sessionActive ? (
                 <button className="btn btn-start" onClick={startSession}>
@@ -258,6 +325,54 @@ function App() {
                 )}
               </div>
             </div>
+
+            {/* Screen action buttons */}
+            <div className="screen-bar">
+              <button
+                id="btn-screen-share"
+                className={`btn btn-screen ${screenShareEnabled ? 'active' : ''}`}
+                onClick={toggleScreenShare}
+                title={screenShareEnabled ? 'Screen context ON — click to stop' : 'Pick a screen to share with AI'}
+              >
+                <span>🖥</span>
+                {screenShareEnabled ? 'Screen ON ✓' : 'Screen Share'}
+              </button>
+              <button
+                id="btn-analyze-screen"
+                className="btn btn-analyze"
+                onClick={analyzeScreen}
+                disabled={screenAnalyzing || isGenerating}
+                title="Capture screen now and get instant AI answer — no voice needed"
+              >
+                {screenAnalyzing
+                  ? <><span className="spinner-sm" /> Analyzing…</>
+                  : <><span>🔍</span> Analyze Screen</>
+                }
+              </button>
+            </div>
+
+            {/* Screen picker modal */}
+            {showScreenPicker && (
+              <div className="screen-picker">
+                <div className="screen-picker-header">
+                  <span>Choose screen to share</span>
+                  <button className="icon-btn close-btn" onClick={() => setShowScreenPicker(false)}>✕</button>
+                </div>
+                <div className="screen-picker-grid">
+                  {screenSources.map(src => (
+                    <button
+                      key={src.id}
+                      className="screen-source-btn"
+                      onClick={() => selectSource(src.id)}
+                      title={src.name}
+                    >
+                      <img src={src.thumbnail} alt={src.name} className="screen-thumb" />
+                      <span className="screen-source-name">{src.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Transcript scroll */}
             <div className="transcript-area" ref={scrollRef}>
