@@ -1,0 +1,31 @@
+# GandivaAI — docker-compose
+# Run with: docker compose up
+# Stop with: docker compose down
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: gandivai-server
+    tty: true          # allocate pseudo-TTY → wget progress bars + colored logs
+    ports:
+      - "3737:3737"
+    volumes:
+      # Persist Whisper model — downloaded once, reused on every restart
+      - whisper-cache:/root/.cache/faster-whisper
+      # Persist SQLite database and uploads
+      - server-data:/app/data
+      # Hot-reload: mount source so ts-node-dev picks up changes
+      - ./server/src:/app/src
+    env_file:
+      - ./server/.env
+    environment:
+      # Bind to all interfaces inside Docker so port mapping works.
+      # On native (npm run dev), server uses 127.0.0.1 by default.
+      - BIND_HOST=0.0.0.0
+    restart: unless-stopped
+
+volumes:
+  whisper-cache:
+  server-data:

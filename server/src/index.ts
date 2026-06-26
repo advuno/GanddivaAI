@@ -104,8 +104,9 @@ async function main() {
   const server = http.createServer(app);
   initWsServer(server);
 
-  server.listen(env.port, '127.0.0.1', () => {
-    logger.info(`GandivaAI server running on http://127.0.0.1:${env.port}`);
+  const bindHost = process.env.BIND_HOST ?? '127.0.0.1';
+  server.listen(env.port, bindHost, () => {
+    logger.info(`GandivaAI server running on http://${bindHost}:${env.port}`);
     logger.info(`LLM: ${env.llmProvider} (${env.openRouterModel}) | ASR: ${env.asrProvider} (${env.whisperModel})`);
   });
 
