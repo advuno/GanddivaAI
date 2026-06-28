@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏹 GandivaAI
+# 🏹 GanddivaAI
 
 ### Real-time AI Interview Assistant — Stealth Mode, Vision-Capable, Privacy-First
 
@@ -39,7 +39,7 @@ GandivaAI is a **stealth desktop overlay** built with Electron that sits invisib
 ### Step 1 — Clone & Configure
 
 ```bash
-git clone https://github.com/your-username/GandivaAI.git
+git clone https://github.com/h-a-r-s-h-s-r-a-h/GanddivaAI
 cd GandivaAI
 ```
 
@@ -422,6 +422,6 @@ GandivaAI is intended as a **learning and preparation tool**. Use it responsibly
 
 **Built with ❤️ for developers who deserve a fair shot**
 
-[Report Bug](https://github.com/your-username/GandivaAI/issues) · [Request Feature](https://github.com/your-username/GandivaAI/issues) · [Discussions](https://github.com/your-username/GandivaAI/discussions)
+[Report Bug](https://discord.gg/NUGGFDQ9C) · [Request Feature](https://discord.gg/sT9kHjjfH) · [Discussions](https://discord.gg/3jxPmjWJ2)
 
 </div>
