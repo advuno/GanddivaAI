@@ -1,7 +1,0 @@
-docker compose up          # logs shown inline — no extra command needed
-docker compose up -d       # detached/background — then use docker logs -f to follow
-
-# Follow live logs (like tail -f)
-docker logs -f gandivai-server
-
-docker compose down -v             #   it will remove the cache file also
