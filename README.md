@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏹 GanddivaAI
+# 🏹 harshAI
 
 ### Real-time AI Interview Assistant — Stealth Mode, Vision-Capable, Privacy-First
 
@@ -10,16 +10,16 @@
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue?logo=docker)](https://docker.com)
 [![License](https://img.shields.io/badge/License-MIT-purple)](LICENSE)
 
-> GandivaAI listens to your interview in real time, reads your screen, references your resume,
+> harshAI listens to your interview in real time, reads your screen, references your resume,
 > and delivers AI-generated answers — **completely invisible to the interviewer.**
 
 </div>
 
 ---
 
-## ✨ What is GandivaAI?
+## ✨ What is harshAI?
 
-GandivaAI is a **stealth desktop overlay** built with Electron that sits invisibly on your screen during technical interviews. It:
+harshAI is a **stealth desktop overlay** built with Electron that sits invisibly on your screen during technical interviews. It:
 
 - 🎙 **Listens** to everything said via your microphone (local Whisper or cloud ASR)
 - 🖥 **Reads your screen** and understands what's being shown (vision AI)
@@ -40,7 +40,7 @@ GandivaAI is a **stealth desktop overlay** built with Electron that sits invisib
 
 ```bash
 git clone https://github.com/h-a-r-s-h-s-r-a-h/GanddivaAI
-cd GandivaAI
+cd harshAI
 ```
 
 Open `server/.env` and add your OpenRouter key:
@@ -66,7 +66,7 @@ The model downloads **automatically** on first run. No manual steps needed.
 ### Step 3 — Start the Server
 
 ```bash
-# From the root GandivaAI/ folder:
+# From the root harshAI/ folder:
 docker compose up
 ```
 
@@ -83,14 +83,14 @@ npm install
 npm run electron:dev
 ```
 
-The GandivaAI overlay will appear on your screen. Press `Ctrl+Shift+G` to hide/show it.
+The harshAI overlay will appear on your screen. Press `Ctrl+Shift+G` to hide/show it.
 
 ### Step 5 — First Time Setup in the App
 
 1. Go to **Resume tab** → upload your resume (PDF/DOCX/TXT)
 2. Go to **Settings tab** → select your preferred AI model
 3. Go to **Live tab** → click **▶ Start Listening**
-4. GandivaAI is now active — speak freely, it handles the rest
+4. harshAI is now active — speak freely, it handles the rest
 
 ---
 
@@ -116,7 +116,7 @@ Switch models **live** from the Settings tab — no restart needed. Preference i
 
 ### 2. 🎙 Live Interview Mode — Auto & Manual
 
-The core feature. Click **▶ Start Listening** and GandivaAI silently coaches you.
+The core feature. Click **▶ Start Listening** and harshAI silently coaches you.
 
 **What happens:**
 1. Microphone activates and transcribes speech in real time
@@ -247,7 +247,7 @@ Nothing is sent externally except:
 
 ### 8. 👻 Stealth Mode
 
-GandivaAI is excluded from screen capture at the **OS level**:
+harshAI is excluded from screen capture at the **OS level**:
 
 | Platform | Method | Result |
 |----------|--------|--------|
@@ -298,7 +298,7 @@ Docker provides:
 ## 🗂 Project Structure
 
 ```
-GandivaAI/
+harshAI/
 ├── client/                        # Electron desktop app
 │   ├── electron/
 │   │   ├── main.ts                # Window management, IPC, stealth, screen capture
@@ -414,7 +414,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ## ⚠️ Disclaimer
 
-GandivaAI is intended as a **learning and preparation tool**. Use it responsibly and in accordance with the terms of service of any platform you use it with. The authors are not responsible for any consequences arising from misuse.
+harshAI is intended as a **learning and preparation tool**. Use it responsibly and in accordance with the terms of service of any platform you use it with. The authors are not responsible for any consequences arising from misuse.
 
 ---
 
