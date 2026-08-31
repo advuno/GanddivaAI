@@ -418,6 +418,12 @@ GandivaAI is intended as a **learning and preparation tool**. Use it responsibly
 
 ---
 
+## 👤 Author
+
+**Harsh**
+
+---
+
 <div align="center">
 
 **Built with ❤️ for developers who deserve a fair shot**
