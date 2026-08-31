@@ -406,6 +406,12 @@ Contributions are welcome! Here's how to get started:
 
 ---
 
+## 👤 Author
+
+**Harsh**
+
+---
+
 ## 📄 License
 
 MIT License — see [LICENSE](LICENSE) for details.
