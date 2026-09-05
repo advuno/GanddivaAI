@@ -1,30 +1,30 @@
 /* ── Design Tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --bg-0: #0a0a0a;
-  --bg-1: #111111;
-  --bg-2: #1a1a1a;
-  --bg-3: #222222;
-  --border: #2a2a2a;
-  --border-light: #333333;
+  --bg-0: #ffffff;
+  --bg-1: #f8f9fa;
+  --bg-2: #f1f3f5;
+  --bg-3: #e9ecef;
+  --border: #dee2e6;
+  --border-light: #ced4da;
 
-  --text-primary: #e8e8e8;
-  --text-secondary: #888888;
-  --text-muted: #555555;
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --text-muted: #adb5bd;
 
   --accent: #3b82f6;
-  --accent-dim: rgba(59, 130, 246, 0.15);
+  --accent-dim: rgba(59, 130, 246, 0.1);
   --accent-hover: #2563eb;
 
   --green: #22c55e;
-  --green-dim: rgba(34, 197, 94, 0.12);
+  --green-dim: rgba(34, 197, 94, 0.1);
   --amber: #f59e0b;
-  --amber-dim: rgba(245, 158, 11, 0.12);
+  --amber-dim: rgba(245, 158, 11, 0.1);
   --red: #ef4444;
-  --red-dim: rgba(239, 68, 68, 0.12);
+  --red-dim: rgba(239, 68, 68, 0.1);
   --purple: #a855f7;
-  --purple-dim: rgba(168, 85, 247, 0.12);
+  --purple-dim: rgba(168, 85, 247, 0.1);
   --cyan: #06b6d4;
-  --cyan-dim: rgba(6, 182, 212, 0.12);
+  --cyan-dim: rgba(6, 182, 212, 0.1);
 
   --radius-sm: 6px;
   --radius: 10px;
@@ -34,8 +34,8 @@
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   --transition: 150ms ease;
-  --shadow: 0 4px 24px rgba(0,0,0,0.5);
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
 }
 
 /* ── Reset ──────────────────────────────────────────────────────────────────── */
